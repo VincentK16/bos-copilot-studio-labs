@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="MSRAI_Label_dbd012e0-e600-4c3e-83b7-7d3141c15efc_AI_Disclosure" content="Made with AI"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Client Service Assistant – BOS Copilot Studio labs storyline</title>
+<style>
+:root{--bg:#f3f5f8;--paper:#fff;--ink:#16202b;--muted:#4d5d6c;--soft:#7a8896;--line:#d9e0e7;--blue:#0f6cbd;--blue-l:#e8f1fb;--agent:#5b45c2;--agent-l:#efecfb;--word:#185abd;--xl:#107c41;--xl-l:#e6f4ec;--ol:#0f6cbd;--warn:#9a6700;--warn-l:#fff6dc;--ok:#0e7a4f;--ok-l:#e3f5ec;--q:#c25e00;--q-l:#fff1e3}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font-family:"Segoe UI",system-ui,Arial,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+.app{height:100vh;display:grid;grid-template-rows:auto 1fr auto}
+/* header */
+.top{display:flex;align-items:center;gap:16px;padding:10px 22px;background:var(--paper);border-bottom:1px solid var(--line)}
+.brand{font-weight:800;font-size:14px;white-space:nowrap}.brand span{color:var(--agent)}
+.track{display:flex;gap:4px;margin-inline-start:auto;overflow-x:auto}
+.track button{border:1px solid var(--line);background:var(--paper);color:var(--muted);font-family:inherit;font-weight:600;font-size:12.5px;line-height:1;padding:8px 11px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.track button.done{color:var(--ink);border-color:#b9c6d3}
+.track button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+/* stage */
+.stage{overflow:auto;padding:clamp(16px,2.6vw,34px) clamp(18px,4vw,56px)}
+.scene{display:none;max-width:1240px;margin:0 auto}
+.scene.on{display:block;animation:fade .35s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.eyebrow{font-size:12.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--agent)}
+.eyebrow .time{color:var(--soft);font-weight:700;letter-spacing:.04em;text-transform:none;margin-inline-start:8px}
+h1{font-size:clamp(36px,4.6vw,60px);line-height:1.04;letter-spacing:-.03em;margin:8px 0 12px}
+h2{font-size:clamp(26px,2.9vw,38px);line-height:1.12;letter-spacing:-.02em;margin:6px 0 6px}
+.lead{font-size:clamp(16px,1.45vw,19px);line-height:1.5;color:var(--muted);max-width:900px;margin:0}
+.q{font-style:italic;color:var(--ink)}
+/* build reveal: calm fade only */
+[data-s],[data-on]{transition:opacity .3s ease,transform .3s ease,box-shadow .3s ease,border-color .3s ease}
+[data-s]:not(.show){opacity:0;transform:translateY(6px);pointer-events:none}
+.cur{box-shadow:0 0 0 3px var(--blue),0 8px 22px #0f6cbd26!important}
+/* layout */
+.split{display:grid;grid-template-columns:minmax(330px,.9fr) 1.1fr;gap:28px;margin-top:20px;align-items:start}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px}
+.panel-h{font-size:11.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--soft);margin-bottom:10px;display:flex;justify-content:space-between}
+/* stacked artifact views */
+.arts{display:grid}
+.art{grid-area:1/1;opacity:0;visibility:hidden;transition:opacity .3s ease}
+.art.show{opacity:1;visibility:visible}
+/* topic canvas */
+.canvas{background:var(--paper) radial-gradient(#dfe5ec 1px,transparent 1px) 0 0/18px 18px;border:1px solid var(--line);border-radius:16px;padding:16px 18px 18px;display:flex;flex-direction:column;align-items:center}
+.canvas .panel-h{align-self:stretch}
+.nd{width:100%;max-width:340px;background:var(--paper);border:1px solid var(--line);border-inline-start:5px solid var(--soft);border-radius:10px;padding:8px 12px;font-size:14px;line-height:1.3}
+.nd em{display:block;font-style:normal;font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--soft)}
+.nd b{display:block;font-size:14.5px}
+.nd small{display:block;color:var(--muted);font-size:12.5px;margin-top:1px}
+.nd.trg{border-inline-start-color:var(--agent)}.nd.trg em{color:var(--agent)}
+.nd.qst{border-inline-start-color:var(--q)}.nd.qst em{color:var(--q)}
+.nd.msg{border-inline-start-color:#5c7080}
+.nd.crd{border-inline-start-color:#0a8a8a}.nd.crd em{color:#0a8a8a}
+.nd.var{border-inline-start-color:#8a6d00}.nd.var em{color:#8a6d00}
+.nd.xl{border-inline-start-color:var(--xl)}.nd.xl em{color:var(--xl)}
+.nd.ol{border-inline-start-color:var(--ol)}.nd.ol em{color:var(--ol)}
+.nd.end{max-width:120px;text-align:center;border-inline-start-color:#9aa6b2}
+.nd.old{background:#f2f4f7;color:var(--soft);border-style:dashed;border-inline-start-style:solid}
+.nd.old b{color:var(--muted)}
+.nd .new{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.08em;background:var(--ok);color:#fff;border-radius:4px;padding:1px 5px;margin-inline-start:6px;vertical-align:2px}
+.nd .chg{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.08em;background:var(--warn);color:#fff;border-radius:4px;padding:1px 5px;margin-inline-start:6px;vertical-align:2px}
+.ln{width:2px;height:16px;background:#a9b5c1}
+.br{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:100%;max-width:440px;position:relative;padding-top:14px}
+.br:before{content:"";position:absolute;top:0;left:25%;right:25%;height:14px;border:2px solid #a9b5c1;border-bottom:0;border-radius:8px 8px 0 0}
+.col{display:flex;flex-direction:column;align-items:center}
+.col .lab{font-size:11.5px;font-weight:800;color:var(--muted);background:#eef1f5;border-radius:999px;padding:2px 9px;margin-bottom:6px}
+.col .nd{max-width:none}
+.br.wide{max-width:520px;grid-template-columns:.55fr 1.45fr}
+.br.wide:before{left:14%;right:36%}
+/* chat */
+.chat{display:flex;flex-direction:column;gap:9px}
+.bub{max-width:88%;padding:10px 13px;border-radius:14px 14px 14px 4px;background:#eef1f5;font-size:15px;line-height:1.42}
+.bub.ag{align-self:flex-end;border-radius:14px 14px 4px 14px;background:var(--agent-l)}
+.bub .who{display:block;font-size:10.5px;font-weight:800;letter-spacing:.08em;color:var(--soft);margin-bottom:2px}
+.bub.ag .who{color:var(--agent)}
+.bub.idk{background:var(--warn-l)}
+.chip{display:inline-block;border:1px solid #b9c6d3;border-radius:999px;padding:3px 10px;font-size:13px;margin:6px 6px 0 0;background:#fff}
+.chip.sel{background:var(--blue);border-color:var(--blue);color:#fff}
+/* generic */
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14px}
+.kv dt{color:var(--soft);font-weight:700}.kv dd{margin:0}
+code,.code{font-family:Consolas,"Cascadia Mono",monospace;font-size:13px;background:#f1f3f6;border:1px solid #e3e8ee;border-radius:6px;padding:1px 6px}
+.code{display:block;padding:9px 11px;white-space:pre-wrap;line-height:1.45}
+.callout{margin-top:12px;padding:11px 14px;border-radius:12px;font-size:14.5px;line-height:1.45;background:var(--warn-l);border:1px solid #f0d78a;color:#4f3a00}
+.done-box{margin-top:12px;padding:11px 14px;border-radius:12px;font-size:15px;font-weight:650;background:var(--ok-l);border:1px solid #9fd7bb;color:#0b5c3b}
+.ul{margin:6px 0 0;padding-inline-start:18px;font-size:15px;line-height:1.55;color:var(--muted)}
+.ul b{color:var(--ink)}
+/* mocks */
+.ac{border:1px solid var(--line);border-radius:12px;padding:14px;background:#fff;box-shadow:0 4px 14px #16202b12}
+.ac h4{margin:0 0 10px;font-size:16px}
+.fld{margin-bottom:9px}.fld label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:3px}
+.fld .in{border:1px solid #c5d0db;border-radius:7px;padding:6px 9px;font-size:14px;min-height:32px}
+.fld .var{float:right;font-family:Consolas,monospace;font-size:11.5px;color:#0a8a8a;font-weight:700}
+.btn{display:inline-block;padding:7px 15px;border-radius:7px;background:var(--blue);color:#fff;font-weight:700;font-size:13.5px}
+.mail{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.mail .mh{padding:9px 13px;background:#f6f8fb;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}
+.mail .mh b{color:var(--ink)}
+.mail .mb{padding:12px 14px;font-size:14px;line-height:1.45}
+.mail h5{margin:0 0 6px;font-size:16px;color:#1f3864}
+.mtab{border-collapse:collapse;font-size:13px;margin:4px 0 8px}
+.mtab td{border:1px solid #d9e2f3;padding:4px 9px}.mtab td:first-child{background:#eef3f9;font-weight:700}
+.sheet{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.sheet .sh{background:var(--xl);color:#fff;font-size:13px;font-weight:700;padding:8px 12px;display:flex;justify-content:space-between}
+.sheet table{border-collapse:collapse;width:100%;font-size:13.5px}
+.sheet th{background:var(--xl-l);text-align:start;font-size:12px;color:#235c3c}
+.sheet td,.sheet th{padding:7px 10px;border-top:1px solid #e1ebe4}
+.sheet tr.hl td{background:#fff7d6;font-weight:650}
+.sheet tr.out td{color:#9aa6b2;text-decoration:line-through}
+.rt{width:100%;border-collapse:collapse;font-size:14px}
+.rt td{padding:7px 10px;border-bottom:1px solid var(--line)}
+.rt tr.hit td{background:var(--blue-l);font-weight:700}
+.rt td:last-child{font-family:Consolas,monospace;font-size:13px}
+/* title journey */
+.journey{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:28px;position:relative}
+.cap{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px;position:relative}
+.cap .lab{font-size:12px;font-weight:800;letter-spacing:.08em;color:var(--soft)}
+.cap .v{font-size:clamp(24px,2.6vw,34px);font-weight:850;letter-spacing:-.02em;margin:4px 0 6px}
+.cap p{margin:0;color:var(--muted);font-size:14.5px;line-height:1.45}
+.cap .ic{position:absolute;top:16px;right:16px;width:34px;height:34px;border-radius:9px;display:grid;place-items:center;font-weight:800;color:#fff;font-size:13px}
+.cap:nth-child(1) .v{color:var(--word)}.cap:nth-child(2) .v{color:var(--ol)}.cap:nth-child(3) .v{color:var(--xl)}.cap:nth-child(4) .v{color:var(--agent)}
+/* architecture */
+.arch{display:grid;grid-template-columns:1fr 1.05fr 1.5fr;gap:0;align-items:center;margin-top:24px}
+.who-box{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px;margin-inline-end:40px;position:relative}
+.who-box:after{content:"";position:absolute;right:-42px;top:50%;width:40px;height:2px;background:#a9b5c1}
+.who-box b{font-size:17px}.who-box p{margin:6px 0 0;color:var(--muted);font-size:14px;line-height:1.45}
+.hub{background:var(--agent);color:#fff;border-radius:18px;padding:22px 18px;text-align:center;box-shadow:0 10px 30px #5b45c240}
+.hub b{font-size:21px;display:block}.hub span{font-size:13px;opacity:.85;display:block;margin-top:4px}
+.hub .parts{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.hub .parts i{font-style:normal;font-size:12px;background:#ffffff26;border-radius:999px;padding:3px 9px}
+.systems{display:flex;flex-direction:column;gap:10px;padding-inline-start:40px;position:relative}
+.sysrow{display:flex;gap:12px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:11px 13px;position:relative}
+.sysrow:before{content:"";position:absolute;left:-41px;top:50%;width:40px;height:2px;background:#a9b5c1}
+.sysrow .ic{width:36px;height:36px;border-radius:9px;display:grid;place-items:center;font-weight:800;color:#fff;flex:none}
+.sysrow b{display:block;font-size:15px}.sysrow span{font-size:13px;color:var(--muted)}
+.tag{margin-inline-start:auto;font-size:11.5px;font-weight:800;color:var(--agent);background:var(--agent-l);border-radius:999px;padding:3px 9px;white-space:nowrap}
+/* timeline */
+.tl{display:grid;grid-template-columns:45fr 55fr 15fr 55fr 45fr 25fr;gap:4px;margin-top:20px}
+.tl div{border-radius:10px;padding:10px 10px;font-size:13px;color:#fff;min-height:76px}
+.tl b{display:block;font-size:14.5px;margin:2px 0}
+.tl .brk{background:#c7cfd8;color:#3b4855}
+.checks{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:16px}
+.ck{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.ck b{display:block;font-size:15.5px;margin-bottom:4px}.ck span{font-size:14px;color:var(--muted);line-height:1.45}
+.ck .n{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--ink);color:#fff;font-size:12px;font-weight:800;margin-inline-end:8px;vertical-align:1px}
+/* compare lanes */
+.lanes{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+.lane{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px}
+.lane h3{margin:0;font-size:19px}.lane .sub{font-size:14px;color:var(--muted);margin:2px 0 12px}
+.lane .canvas{border:0;padding:0;background:none}
+.ctab{width:100%;border-collapse:collapse;margin-top:16px;background:var(--paper);border-radius:14px;overflow:hidden;border:1px solid var(--line);font-size:14.5px}
+.ctab th,.ctab td{padding:9px 13px;text-align:start;border-bottom:1px solid var(--line);vertical-align:top}
+.ctab th{background:#f6f8fb;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
+.ctab td:first-child{font-weight:700;color:var(--muted);width:20%}
+/* agent-level (lab 3) */
+.agentbox{width:100%;border:2px solid var(--agent);border-radius:16px;padding:12px;background:var(--agent-l)}
+.agentbox .t{font-weight:800;color:var(--agent);font-size:14px;margin-bottom:8px}
+.agentbox .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.agentbox .nd{max-width:none}
+/* footer */
+.bottom{display:flex;align-items:center;gap:14px;padding:10px 22px;background:var(--paper);border-top:1px solid var(--line)}
+.pos{font-size:13px;color:var(--soft);min-width:120px}
+.dots{display:flex;gap:6px;flex:1;justify-content:center}
+.dots i{width:8px;height:8px;border-radius:50%;background:#cfd7df}
+.dots i.on{background:var(--blue)}
+.navb{display:flex;gap:8px}
+.navb button{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:9px 16px;font-family:inherit;font-weight:700;font-size:14px;cursor:pointer}
+.navb button.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.navb button:disabled{opacity:.4;cursor:default}
+.hint{font-size:12px;color:var(--soft)}
+/* presenter notes */
+.notes{display:none}
+.notesbar{display:none;position:fixed;left:0;right:0;bottom:58px;background:#16202bf2;color:#e9eef3;padding:14px 26px;font-size:15px;line-height:1.5;max-height:34vh;overflow:auto}
+.notesbar.on{display:block}
+.notesbar h6{margin:0 0 6px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#9fb3c6}
+.notesbar ul{margin:0;padding-inline-start:18px}
+@media(max-width:900px){.split,.lanes,.arch{grid-template-columns:1fr}.journey,.checks{grid-template-columns:1fr 1fr}.who-box{margin:0 0 14px}.who-box:after,.sysrow:before{display:none}.systems{padding:14px 0 0}.tl{grid-template-columns:1fr 1fr 1fr}}
+@media (prefers-color-scheme:dark){:root{color-scheme:light}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media print{.top,.bottom,.notesbar{display:none}.scene{display:block!important;page-break-after:always}[data-s]{opacity:1!important;transform:none!important}.art{position:static;opacity:1!important;visibility:visible!important}}
+</style></head>
+<body><div class="app">
+<header class="top"><div class="brand">Client Service Assistant <span>· BOS labs</span></div><nav class="track" id="track" aria-label="Sections"></nav></header>
+<main class="stage" id="stage">
+
+<!-- 1 -->
+<section class="scene" data-label="Start">
+  <div class="eyebrow">BOS · Copilot Studio practical labs <span class="time">Half day · Labs 0–3</span></div>
+  <h1>From Q&amp;A agent to<br>proactive assistant</h1>
+  <p class="lead">You'll build <b>one</b> agent, the Client Service Assistant. Each lab adds one capability on top of the last.</p>
+  <div class="journey">
+    <div class="cap" data-s="1"><div class="ic" style="background:var(--word)">0</div><div class="lab">LAB 0</div><div class="v">Answer</div><p>Answers service desk questions from an approved Word guide</p></div>
+    <div class="cap" data-s="2"><div class="ic" style="background:var(--ol)">1</div><div class="lab">LAB 1A + 1B</div><div class="v">Act</div><p>Guides a conversation, collects details with a card and emails the right team</p></div>
+    <div class="cap" data-s="3"><div class="ic" style="background:var(--xl)">2</div><div class="lab">LAB 2</div><div class="v">Remember</div><p>Logs every case in Excel and looks up its status</p></div>
+    <div class="cap" data-s="4"><div class="ic" style="background:var(--agent)">3</div><div class="lab">LAB 3</div><div class="v">Remind</div><p>Lists KYC reviews that are due and emails a reminder</p></div>
+  </div>
+  <p class="lead" style="margin-top:18px;font-size:15px" data-s="4">Topics and direct connectors only: Word, Excel, Outlook. No agent flows. All data is fictitious.</p>
+  <aside class="notes"><ul><li>Set the frame: one agent, grown in four steps. Each lab ends in a working checkpoint.</li><li>Click to reveal each capability as you introduce it.</li></ul></aside>
+</section>
+
+<!-- 2 -->
+<section class="scene" data-label="Big picture">
+  <div class="eyebrow">The big picture</div>
+  <h2>One agent in the middle. Each lab plugs in one more piece.</h2>
+  <div class="arch">
+    <div class="who-box"><b>Relationship manager</b><p>Asks questions, raises escalations, checks status and asks for KYC reminders. Uses the Test pane today, Teams after publishing.</p></div>
+    <div class="hub"><b>Client Service Assistant</b><span>Generative orchestration picks the right path</span><div class="parts"><i>Instructions</i><i>Knowledge</i><i>Topics</i><i>Tools</i></div></div>
+    <div class="systems">
+      <div class="sysrow" data-s="1"><div class="ic" style="background:var(--word)">W</div><div><b>Service Desk Guide</b><span>Knowledge · documents, turnaround times, KYC rules</span></div><span class="tag">Lab 0</span></div>
+      <div class="sysrow" data-s="2"><div class="ic" style="background:var(--ol)">O</div><div><b>Outlook · Send an email (V2)</b><span>Escalation to the team · KYC reminder to you</span></div><span class="tag">Lab 1B · 3</span></div>
+      <div class="sysrow" data-s="3"><div class="ic" style="background:var(--xl)">X</div><div><b>Service Desk Requests.xlsx</b><span>tblRequests · add a row, get a row</span></div><span class="tag">Lab 2</span></div>
+      <div class="sysrow" data-s="4"><div class="ic" style="background:var(--xl)">X</div><div><b>KYC Review Tracker.xlsx</b><span>tblKYCReviews · list rows</span></div><span class="tag">Lab 3</span></div>
+    </div>
+  </div>
+  <aside class="notes"><ul><li>Keep coming back to this picture. It's the map for the whole morning.</li><li>Outlook gets used twice: the escalation email (Lab 1B) and the KYC reminder (Lab 3).</li></ul></aside>
+</section>
+
+<!-- 3 -->
+<section class="scene" data-label="Your morning">
+  <div class="eyebrow">Your morning</div>
+  <h2>The plan, and the setup that makes every lab work</h2>
+  <div class="tl">
+    <div style="background:var(--word)">9:00–9:45<b>Lab 0</b>Base agent</div>
+    <div style="background:var(--ol)">9:45–10:40<b>Lab 1A + 1B</b>Topics &amp; cards</div>
+    <div class="brk">10:40<b>Break</b></div>
+    <div style="background:var(--xl)">10:55–11:50<b>Lab 2</b>Log &amp; track</div>
+    <div style="background:var(--agent)">11:50–12:35<b>Lab 3</b>KYC reminders</div>
+    <div style="background:#3b4855">12:35<b>Publish</b>Teams</div>
+  </div>
+  <div class="checks">
+    <div class="ck" data-s="1"><b><span class="n">1</span>Copy both workbooks to your own OneDrive</b><span>Service Desk Requests.xlsx and KYC Review Tracker.xlsx</span></div>
+    <div class="ck" data-s="1"><b><span class="n">2</span>Put your email in the KYC tracker</b><span>Replace every RMEmail value with your work email</span></div>
+    <div class="ck" data-s="2"><b><span class="n">3</span>Check the environment</b><span>Excel Online (Business) and Office 365 Outlook connectors allowed · Dataverse search on</span></div>
+    <div class="ck" data-s="2"><b><span class="n">4</span>Check the agent settings</b><span>Classic experience · generative orchestration on (Labs 2 and 3 need it)</span></div>
+  </div>
+  <div class="callout" data-s="3"><b>Golden rule:</b> all data is fictitious. Never enter client names or account numbers. Testing in the Test pane doesn't use Copilot Studio capacity.</div>
+  <aside class="notes"><ul><li>Most lab issues trace back to step 1: someone using the shared workbook instead of their own copy.</li><li>Check generative orchestration once in Lab 0 so it doesn't surprise anyone in Lab 2.</li></ul></aside>
+</section>
+
+<!-- 4 LAB 0 -->
+<section class="scene" data-label="Lab 0 · Answer">
+  <div class="eyebrow">Lab 0 · Answer <span class="time">45 min</span></div>
+  <h2>Build the base agent</h2>
+  <p class="lead">Relationship managers ask the same service desk questions every day. The agent answers them from <b>one approved Word document</b>.</p>
+  <div class="split">
+    <div class="canvas">
+      <div class="panel-h"><span>Build steps</span></div>
+      <div class="nd trg" data-s="1"><em>0.1 Create</em><b>Blank agent: Client Service Assistant</b><small>Z2_BOSDataHub_Sandbox · classic experience · skip the chat, go to Configure</small></div>
+      <div class="ln" data-s="2"></div>
+      <div class="nd msg" data-s="2"><em>0.2 Instructions</em><b>Tell it how to behave</b><small>Answer only from the guide · short answers · no client data</small></div>
+      <div class="ln" data-s="3"></div>
+      <div class="nd crd" data-s="3"><em>0.3 Knowledge</em><b>Upload the Word guide</b><small>Wait for Ready · turn off web search / general knowledge</small></div>
+      <div class="ln" data-s="4"></div>
+      <div class="nd qst" data-s="4"><em>0.4 Test</em><b>Ask, then check the source</b><small>Right answers in, "I don't know" for anything else</small></div>
+    </div>
+    <div class="panel arts">
+      <div class="art" data-on="0,1"><div class="panel-h">On screen</div><dl class="kv"><dt>Environment</dt><dd>Z2_BOSDataHub_Sandbox (top right)</dd><dt>Experience</dt><dd>Classic. Ask the facilitator if the option is missing</dd><dt>Create</dt><dd>Create → New agent → Configure</dd><dt>Name</dt><dd><b>Client Service Assistant</b></dd></dl></div>
+      <div class="art" data-on="2"><div class="panel-h">Instructions box</div><div class="code">You help relationship managers and service desk staff.
+Answer only from the Sample Client Onboarding and Service Desk Guide. If the answer is not there, say so.
+Keep answers short. Use bullets for checklists.
+Never ask for or include client data.</div></div>
+      <div class="art" data-on="3"><div class="panel-h">Knowledge</div><div class="sysrow" style="border-color:#9fd7bb"><div class="ic" style="background:var(--word)">W</div><div><b>Sample Client Onboarding and Service Desk Guide.docx</b><span>Service desk guide covering onboarding documents, turnaround times, KYC reviews and escalation contacts</span></div><span class="tag" style="background:var(--ok-l);color:var(--ok)">Ready</span></div><div class="callout">Then switch <b>off</b> web search / general knowledge so the agent can't answer from outside the guide.</div></div>
+      <div class="art" data-on="4,5"><div class="panel-h">Test pane</div><div class="chat">
+        <div class="bub"><span class="who">YOU</span>What documents does a corporate client need to open an account?</div>
+        <div class="bub ag"><span class="who">AGENT · FROM THE GUIDE</span>6 items, including certificate of incorporation, board resolution and UBO declaration</div>
+        <div class="bub"><span class="who">YOU</span>How often is a high-risk client reviewed for KYC?</div>
+        <div class="bub ag"><span class="who">AGENT · FROM THE GUIDE</span>Every 12 months</div>
+        <div class="bub"><span class="who">YOU</span>What is the bank's mortgage rate?</div>
+        <div class="bub ag idk"><span class="who">AGENT</span>That isn't in the guide, so it says it doesn't know ✔</div></div>
+        <div class="done-box" data-s="5">✔ Checkpoint: the agent answers from the document. Next, it takes action.</div></div>
+    </div>
+  </div>
+  <aside class="notes"><ul><li>Point out that "I don't know" for the mortgage rate is the <b>correct</b> result.</li><li>If the file stays in processing, check Dataverse search is on in the environment.</li></ul></aside>
+</section>
+
+<!-- 5 LAB 1A -->
+<section class="scene" data-label="Lab 1A · Topic">
+  <div class="eyebrow">Lab 1A · Act, part 1 · Your first topic <span class="time">20 min</span></div>
+  <h2>Guide the conversation: ask one question, show the right checklist</h2>
+  <p class="lead"><span class="q">"What documents do I need to open an account?"</span> Now <b>you</b> script the path instead of the knowledge file.</p>
+  <div class="split">
+    <div class="canvas">
+      <div class="panel-h"><span>Topic · Account opening documents</span></div>
+      <div class="nd trg" data-s="1"><em>Trigger</em><b>Account opening documents</b><small>Use when the user asks which documents are needed to open an account</small></div>
+      <div class="ln" data-s="2"></div>
+      <div class="nd qst" data-s="2"><em>Question</em><b>Individual or corporate client?</b><small>Multiple choice → saved as <code>ClientType</code></small></div>
+      <div class="br" data-s="3">
+        <div class="col"><span class="lab">Individual</span><div class="nd msg"><em>Message</em><b>Individual checklist</b><small>4 items</small></div></div>
+        <div class="col"><span class="lab">Corporate</span><div class="nd msg" id="corp"><em>Message</em><b>Corporate checklist</b><small>6 items</small></div></div>
+      </div>
+    </div>
+    <div class="panel arts">
+      <div class="art" data-on="0,1"><div class="panel-h">Topics → Add a topic → From blank</div><dl class="kv"><dt>Name</dt><dd><b>Account opening documents</b></dd><dt>Describe when to use it</dt><dd>Use when the user asks which documents are needed to open an account.</dd></dl><div class="callout">The <b>description</b> is how the agent decides to run this topic, so write it like a user's intent.</div></div>
+      <div class="art" data-on="2"><div class="panel-h">Question node</div><dl class="kv"><dt>Ask</dt><dd>Is this for an individual or a corporate client?</dd><dt>Identify</dt><dd>Multiple choice options</dd><dt>Options</dt><dd><span class="chip">Individual</span><span class="chip">Corporate</span></dd><dt>Save as</dt><dd><code>ClientType</code></dd></dl></div>
+      <div class="art" data-on="3"><div class="panel-h">One branch per option (added automatically)</div><p style="margin:0 0 6px;font-weight:700">Individual</p><p style="margin:0 0 12px;color:var(--muted);font-size:14.5px">Passport or national ID · proof of address (last 3 months) · source of wealth declaration · tax residency (CRS/FATCA) form</p><p style="margin:0 0 6px;font-weight:700">Corporate</p><p style="margin:0;color:var(--muted);font-size:14.5px">Certificate of incorporation · memorandum and articles · board resolution · register of directors and shareholders · UBO declaration (25% or more) · ID for all directors and signatories</p></div>
+      <div class="art" data-on="4,5"><div class="panel-h">Test pane</div><div class="chat">
+        <div class="bub"><span class="who">YOU</span>What documents do I need to open an account?</div>
+        <div class="bub ag"><span class="who">AGENT · TOPIC</span>Is this for an individual or a corporate client?<br><span class="chip">Individual</span><span class="chip sel">Corporate</span></div>
+        <div class="bub ag"><span class="who">AGENT · CORPORATE BRANCH</span>Certificate of incorporation · memorandum and articles · board resolution · register of directors and shareholders · UBO declaration (25%+) · ID for all directors and signatories</div></div>
+        <div class="callout">Check: this answer comes from your <b>topic</b>, not the knowledge file.</div>
+        <div class="done-box" data-s="5">✔ Checkpoint: a guided conversation. Next, collect several details at once with a card.</div></div>
+    </div>
+  </div>
+  <aside class="notes"><ul><li>New ideas: topic, trigger description, question node, variable, condition.</li><li>Ask learners to open the activity map and confirm the topic fired.</li></ul></aside>
+</section>
+
+<!-- 6 LAB 1B -->
+<section class="scene" data-label="Lab 1B · Escalate">
+  <div class="eyebrow">Lab 1B · Act, part 2 · Escalation with an adaptive card <span class="time">35 min</span></div>
+  <h2>Collect → route → confirm → send</h2>
+  <p class="lead"><span class="q">"I still don't have the board resolution for a corporate account. Please escalate."</span></p>
+  <div class="split">
+    <div class="canvas">
+      <div class="panel-h"><span>Topic · Raise an escalation</span></div>
+      <div class="nd trg" data-s="1"><em>Trigger</em><b>Raise an escalation</b><small>Escalate, raise a case or report a problem</small></div>
+      <div class="ln" data-s="2"></div>
+      <div class="nd crd" data-s="2"><em>Ask with adaptive card</em><b>One card, four inputs</b><small>caseType · urgency · internalRef · description</small></div>
+      <div class="ln" data-s="3"></div>
+      <div class="nd var" data-s="3"><em>Set a variable value</em><b>TeamMailbox = Switch(caseType…)</b></div>
+      <div class="ln" data-s="4"></div>
+      <div class="nd msg" data-s="4"><em>Message · adaptive card</em><b>Summary card</b></div>
+      <div class="ln" data-s="4"></div>
+      <div class="nd qst" data-s="4"><em>Question</em><b>Send this escalation to the team?</b></div>
+      <div class="br wide" data-s="5">
+        <div class="col"><span class="lab">No</span><div class="nd end"><b>End topic</b></div></div>
+        <div class="col"><span class="lab">Yes</span><div class="nd ol"><em>Tool · Office 365 Outlook</em><b>Send an email (V2)</b></div><div class="ln"></div><div class="nd msg"><em>Message</em><b>"Your case has been sent to the team."</b></div></div>
+      </div>
+    </div>
+    <div class="panel arts">
+      <div class="art" data-on="0,1"><div class="panel-h">Topics → Add a topic → From blank</div><dl class="kv"><dt>Name</dt><dd><b>Raise an escalation</b></dd><dt>Describe when to use it</dt><dd>Use when the user wants to escalate, raise a case or report a problem with onboarding, payments, KYC or a client enquiry.</dd></dl></div>
+      <div class="art" data-on="2"><div class="panel-h">Card → one variable per input</div><div class="ac"><h4>Raise an escalation</h4>
+        <div class="fld"><label>Case type <span class="var">Topic.caseType</span></label><div class="in">Payments ▾</div></div>
+        <div class="fld"><label>Urgency <span class="var">Topic.urgency</span></label><span class="chip sel">High</span><span class="chip">Medium</span><span class="chip">Low</span></div>
+        <div class="fld"><label>Internal reference (no client names) <span class="var">Topic.internalRef</span></label><div class="in">TEST-001</div></div>
+        <div class="fld"><label>Describe the issue <span class="var">Topic.description</span></label><div class="in">Delayed fund transfer…</div></div>
+        <span class="btn">Submit</span></div></div>
+      <div class="art" data-on="3"><div class="panel-h">Routing: caseType → TeamMailbox</div><table class="rt"><tr class="hit"><td>Payments</td><td>payments.ops@example.com</td></tr><tr><td>KYC review</td><td>compliance.review@example.com</td></tr><tr><td>General enquiry</td><td>service.desk@example.com</td></tr><tr><td>Anything else</td><td>onboarding.desk@example.com</td></tr></table><div class="callout">In the lab, replace all four with <b>your own email</b>. The subject line shows which team it would go to.</div></div>
+      <div class="art" data-on="4"><div class="panel-h">Confirm before acting</div><div class="ac"><h4>Please confirm your escalation</h4><dl class="kv"><dt>Case type</dt><dd>Payments</dd><dt>Urgency</dt><dd>High</dd><dt>Reference</dt><dd>TEST-001</dd><dt>Issue</dt><dd>Delayed fund transfer…</dd></dl></div><div class="chat" style="margin-top:10px"><div class="bub ag"><span class="who">AGENT</span>Send this escalation to the team?<br><span class="chip">Yes</span><span class="chip">No</span></div></div></div>
+      <div class="art" data-on="5,6"><div class="panel-h">Send an email (V2) · inputs</div><dl class="kv" style="margin-bottom:10px"><dt>To</dt><dd>Topic.TeamMailbox (variable picker)</dd><dt>Subject</dt><dd>fx → Formula</dd><dt>Body</dt><dd>fx → Formula (HTML)</dd></dl>
+        <div class="mail"><div class="mh"><b>[Escalation][High] Payments - TEST-001</b></div><div class="mb"><h5>New escalation raised</h5><table class="mtab"><tr><td>Case type</td><td>Payments</td></tr><tr><td>Urgency</td><td>High</td></tr><tr><td>Reference</td><td>TEST-001</td></tr></table><b>Issue</b><br>Delayed fund transfer…<br><span style="font-size:12.5px;color:var(--muted)"><b>Raised by:</b> your display name</span></div></div>
+        <div class="done-box" data-s="6">✔ Checkpoint: the agent takes action, but nothing is recorded yet. Next, it logs every case.</div></div>
+    </div>
+  </div>
+  <aside class="notes"><ul><li>Most common error: the formula itself shows up in the email because Body wasn't entered in fx → Formula mode.</li><li>Test with two lines and an ampersand (&amp;) in the description to show EncodeHTML and line breaks working.</li></ul></aside>
+</section>
+
+<!-- 7 LAB 2 LOG -->
+<section class="scene" data-label="Lab 2 · Log">
+  <div class="eyebrow">Lab 2 · Remember, part 1 · Log every case <span class="time">55 min (with tracking)</span></div>
+  <h2>Same topic, three additions on the Yes branch</h2>
+  <p class="lead">Open <b>Raise an escalation</b> again. Everything from Lab 1B stays. <b>Green</b> = new · <b>amber</b> = changed. No agent flow.</p>
+  <div class="split">
+    <div class="canvas">
+      <div class="panel-h"><span>Topic · Raise an escalation</span></div>
+      <div class="nd old"><em>From Lab 1B, unchanged</em><b>Trigger → Card → TeamMailbox → Summary → Yes/No</b></div>
+      <div class="ln"></div>
+      <div class="col" style="width:100%"><span class="lab">Yes</span></div>
+      <div class="nd var" data-s="1"><em>Set a variable value</em><b>Topic.RequestID <span class="new">NEW</span></b></div>
+      <div class="ln" data-s="1"></div>
+      <div class="nd var" data-s="1"><em>Set a variable value</em><b>Topic.RaisedAt <span class="new">NEW</span></b></div>
+      <div class="ln" data-s="2"></div>
+      <div class="nd xl" data-s="2"><em>Tool · Excel Online (Business)</em><b>Add a row into a table <span class="new">NEW</span></b><small>Service Desk Requests.xlsx · tblRequests</small></div>
+      <div class="ln" data-s="3"></div>
+      <div class="nd ol" data-s="3"><em>Tool · Office 365 Outlook</em><b>Send an email (V2) <span class="chg">SUBJECT</span></b></div>
+      <div class="ln" data-s="3"></div>
+      <div class="nd msg" data-s="3"><em>Message</em><b>"Your case REQ-… has been logged…" <span class="chg">TEXT</span></b></div>
+    </div>
+    <div class="panel arts">
+      <div class="art" data-on="0"><div class="panel-h">Goal</div><p style="margin:0;font-size:17px;line-height:1.5">Every escalation gets a <b>Request ID</b> and a <b>row in Excel</b>, so anyone can later ask <span class="q">"What's the status of REQ-0003?"</span></p></div>
+      <div class="art" data-on="1"><div class="panel-h">Generate once, reuse everywhere</div><dl class="kv"><dt>Topic.RequestID</dt><dd><code>"REQ-" &amp; Text(GUID())</code></dd><dt>Topic.RaisedAt</dt><dd><code>Text(Now(), "yyyy-mm-dd hh:mm:ss")</code></dd></dl><div class="callout">The GUID avoids collisions between learners. The same RaisedAt value goes into DateRaised <b>and</b> LastUpdated.</div></div>
+      <div class="art" data-on="2"><div class="panel-h">Map every column explicitly</div><table class="rt"><tr><td>RequestID</td><td>Topic.RequestID</td></tr><tr><td>DateRaised · LastUpdated</td><td>Topic.RaisedAt</td></tr><tr><td>RaisedBy</td><td>System.User.PrincipalName</td></tr><tr><td>CaseType · Urgency · InternalRef · Description · TeamMailbox</td><td>Topic.* from the card</td></tr><tr><td>AssignedTeam</td><td>Topic.caseType</td></tr><tr><td>Status</td><td>New</td></tr></table>
+        <div class="sheet" style="margin-top:12px"><div class="sh"><span>tblRequests</span><span>your own OneDrive copy</span></div><table><tr><th>RequestID</th><th>CaseType</th><th>Urgency</th><th>InternalRef</th><th>Status</th></tr><tr class="hl"><td>REQ-7f3a…</td><td>Payments</td><td>High</td><td>TEST-001</td><td>New</td></tr></table></div></div>
+      <div class="art" data-on="3,4"><div class="panel-h">What the learner sees</div><div class="mail"><div class="mh"><b>[Escalation][High] Payments - TEST-001 | REQ-7f3a…</b></div></div><div class="chat" style="margin-top:10px"><div class="bub ag"><span class="who">AGENT</span>Your case <b>REQ-7f3a…</b> has been logged and sent to the team.</div></div>
+        <div class="callout" data-s="4"><b>Be honest about failures.</b> Logging failed → never say it was logged. Email failed after logging → say it was recorded but not sent, keep the same ID and check the workbook before retrying.</div></div>
+    </div>
+  </div>
+  <aside class="notes"><ul><li>Test the No path too: no new row, no email.</li><li>Excel can take up to 30 seconds to show the new row. Refresh before deciding it failed.</li></ul></aside>
+</section>
+
+<!-- 8 LAB 2 TRACK -->
+<section class="scene" data-label="Lab 2 · Track">
+  <div class="eyebrow">Lab 2 · Remember, part 2 · Look up status two ways</div>
+  <h2><span class="q" style="font-style:normal">"What's the status of REQ-0003?"</span></h2>
+  <p class="lead">Build the same lookup twice and compare them. Keep <b>only one</b> turned on while testing.</p>
+  <div class="lanes">
+    <div class="lane" data-s="1"><h3>2.3A · Topic</h3><div class="sub">You script every step and the wording</div>
+      <div class="canvas">
+        <div class="nd trg"><em>Trigger</em><b>Check request status</b></div><div class="ln"></div>
+        <div class="nd qst"><em>Question · always asks</em><b>What is the Request ID?</b></div><div class="ln"></div>
+        <div class="nd xl"><em>Excel · Get a row</em><b>Key column RequestID</b><small>Save Status, AssignedTeam, LastUpdated</small></div><div class="ln"></div>
+        <div class="nd msg"><em>Message</em><b>Same format every time</b><small>"Not assigned" if the team is blank</small></div>
+      </div></div>
+    <div class="lane" data-s="2"><h3>2.3B · Direct tool</h3><div class="sub">Generative AI decides when to call it and how to reply</div>
+      <div class="canvas">
+        <div class="nd trg"><em>Agent reads the message</em><b>Picks "Get request status"</b><small>From the tool name and description</small></div><div class="ln"></div>
+        <div class="nd qst"><em>Key value · dynamically filled with AI</em><b>Takes the ID from the message</b><small>Asks only if it's missing</small></div><div class="ln"></div>
+        <div class="nd xl"><em>Excel · Get a row</em><b>File, table, key column fixed</b><small>Custom values</small></div><div class="ln"></div>
+        <div class="nd msg"><em>Generated reply</em><b>Agent words the answer</b><small>From the returned row</small></div>
+      </div></div>
+  </div>
+  <table class="ctab" data-s="3"><tr><th></th><th>Topic</th><th>Direct tool</th></tr>
+    <tr><td>Who controls it</td><td>You: fixed nodes, variables and message wording</td><td>Generative AI: when to call and how to word the reply</td></tr>
+    <tr><td>Best for</td><td>Guided, repeatable conversations and compliance wording</td><td>Quick one-shot questions with little setup</td></tr></table>
+  <div class="done-box" data-s="4">✔ Checkpoint: every case is logged and trackable. Next, the agent reminds you about KYC reviews.</div>
+  <aside class="notes"><ul><li>Demo: with the topic on, ask "What is the status of my request?" It always asks for the ID. Then turn the topic off and ask with an ID. The activity map shows the tool being called directly.</li><li>Test an ID that doesn't exist: the agent should say the lookup failed, never invent a status.</li></ul></aside>
+</section>
+
+<!-- 9 LAB 3 -->
+<section class="scene" data-label="Lab 3 · Remind">
+  <div class="eyebrow">Lab 3 · Remind · KYC review reminders <span class="time">45 min</span></div>
+  <h2>No topic this time: two tools plus instructions</h2>
+  <p class="lead"><span class="q">"Which KYC reviews are due soon?"</span> The agent reads the tracker, applies the 60-day rule and emails you the list.</p>
+  <div class="split">
+    <div class="canvas">
+      <div class="panel-h"><span>Agent level · no topic, no flow</span></div>
+      <div class="agentbox">
+        <div class="t">Client Service Assistant</div>
+        <div class="nd msg" data-s="3" style="margin-bottom:10px"><em>Instructions · 3.3</em><b>KYC rule: due ≤ today + 60 days, not Completed</b></div>
+        <div class="row">
+          <div class="nd xl" data-s="1"><em>Tool · 3.1</em><b>List KYC reviews</b><small>Excel · List rows present in a table</small></div>
+          <div class="nd ol" data-s="2"><em>Tool · 3.2</em><b>Send KYC reminder email</b><small>Outlook · Send an email (V2)</small></div>
+        </div>
+      </div>
+      <div class="ln" data-s="4"></div>
+      <div class="nd qst" data-s="4" style="max-width:none"><em>At run time</em><b>Ask → List KYC reviews → filter → Send KYC reminder email → reply</b></div>
+    </div>
+    <div class="panel arts">
+      <div class="art" data-on="0,1"><div class="panel-h">List KYC reviews · inputs</div><table class="rt"><tr><td>Location · Document Library</td><td>OneDrive for Business · OneDrive</td></tr><tr><td>File</td><td>your KYC Review Tracker.xlsx</td></tr><tr><td>Table</td><td>tblKYCReviews</td></tr><tr class="hit"><td>DateTime Format</td><td>ISO 8601</td></tr></table><div class="callout">Set everything to <b>Custom value</b> so the agent can't guess another file. Without ISO 8601, dates arrive as numbers.</div></div>
+      <div class="art" data-on="2"><div class="panel-h">Send KYC reminder email · inputs</div><table class="rt"><tr><td>To</td><td>Custom · your work email</td></tr><tr><td>Subject</td><td>Custom · KYC reviews due in the next 60 days</td></tr><tr class="hit"><td>Body</td><td>Filled by AI · HTML table</td></tr></table><div class="callout">Description: <i>Use only after List KYC reviews has returned the reviews that are due.</i></div></div>
+      <div class="art" data-on="3"><div class="panel-h">Add to Instructions</div><div class="code">For KYC reminders, call List KYC reviews. Never answer KYC due dates from the Word file.
+Show only reviews where NextReviewDue is on or before today plus 60 days (include overdue reviews) and Status is not Completed.
+List each review as ClientRef, RiskRating, NextReviewDue (yyyy-mm-dd) and Status. Do not invent, change or add rows.
+Then call Send KYC reminder email with the same reviews as an HTML table. If no reviews are due, say so and do not send an email.</div></div>
+      <div class="art" data-on="4,5"><div class="panel-h">Test: which rows make the reminder?</div>
+        <div class="sheet"><div class="sh"><span>tblKYCReviews</span><span>illustrative</span></div><table><tr><th>ClientRef</th><th>Due</th><th>Status</th><th></th></tr>
+          <tr class="hl"><td>KYC-1004</td><td>Overdue</td><td>Open</td><td>✔</td></tr>
+          <tr class="hl"><td>KYC-1001</td><td>Within 60 days</td><td>Open</td><td>✔</td></tr>
+          <tr class="hl"><td>KYC-1002</td><td>Within 60 days</td><td>Open</td><td>✔</td></tr>
+          <tr class="out"><td>KYC-1008</td><td>–</td><td>Completed</td><td>✘</td></tr></table></div>
+        <div class="mail" style="margin-top:10px"><div class="mh"><b>KYC reviews due in the next 60 days</b> · KYC-1004 · KYC-1001 · KYC-1002</div></div>
+        <div class="done-box" data-s="5">✔ Then ask "What documents do I need for KYC-1002?" and it answers from the Word guide. One agent that answers, acts, remembers and reminds.</div></div>
+    </div>
+  </div>
+  <aside class="notes"><ul><li>Generative AI applies the 60-day rule, so always check results against the workbook.</li><li>Live change: set one listed review to Completed, wait about 30 seconds and ask again. It should drop off.</li><li>This runs on demand. A schedule would need an agent flow, which is out of scope today.</li></ul></aside>
+</section>
+
+<!-- 10 WRAP -->
+<section class="scene" data-label="Publish">
+  <div class="eyebrow">Wrap-up · Test &amp; publish <span class="time">25 min</span></div>
+  <h2>What you built this morning</h2>
+  <div class="journey">
+    <div class="cap"><div class="ic" style="background:var(--word)">0</div><div class="lab">KNOWLEDGE</div><div class="v">Answer</div><p>Word guide, grounded answers only</p></div>
+    <div class="cap"><div class="ic" style="background:var(--ol)">1</div><div class="lab">TOPICS + CARD</div><div class="v">Act</div><p>Guided escalation, routed email</p></div>
+    <div class="cap"><div class="ic" style="background:var(--xl)">2</div><div class="lab">EXCEL CONNECTOR</div><div class="v">Remember</div><p>Logged cases, status lookup</p></div>
+    <div class="cap"><div class="ic" style="background:var(--agent)">3</div><div class="lab">AGENT TOOLS</div><div class="v">Remind</div><p>KYC list and reminder email</p></div>
+  </div>
+  <div class="checks" style="grid-template-columns:repeat(3,1fr)">
+    <div class="ck" data-s="1"><b><span class="n">1</span>Retest</b><span>Run every test prompt from Labs 0–3</span></div>
+    <div class="ck" data-s="1"><b><span class="n">2</span>Tune</b><span>Fix wrong answers through instructions and tool descriptions</span></div>
+    <div class="ck" data-s="1"><b><span class="n">3</span>Publish</b><span>Add the Teams and Microsoft 365 Copilot channel</span></div>
+  </div>
+  <aside class="notes"><ul><li>Quick troubleshooting: table not listed → it must be an Excel table in OneDrive. Dates as numbers → ISO 8601. Wrong status lookup → only one of the topic or tool on.</li></ul></aside>
+</section>
+
+</main>
+<div class="notesbar" id="notesbar" aria-live="polite"></div>
+<footer class="bottom">
+  <span class="pos" id="pos"></span>
+  <div class="dots" id="dots"></div>
+  <span class="hint">→ / Space next · ← back · N notes</span>
+  <div class="navb"><button id="back" type="button">← Back</button><button id="next" class="pri" type="button">Next →</button></div>
+</footer>
+</div>
+<script>
+(function(){
+  var START=null;
+  var scenes=[].slice.call(document.querySelectorAll('.scene'));
+  var track=document.getElementById('track'),dots=document.getElementById('dots'),pos=document.getElementById('pos');
+  var back=document.getElementById('back'),next=document.getElementById('next'),nb=document.getElementById('notesbar');
+  var i=0,s=0;
+  function maxStep(sc){var m=0;sc.querySelectorAll('[data-s]').forEach(function(e){m=Math.max(m,+e.getAttribute('data-s'))});sc.querySelectorAll('[data-on]').forEach(function(e){e.getAttribute('data-on').split(',').forEach(function(v){m=Math.max(m,+v)})});return m;}
+  var maxes=scenes.map(maxStep);
+  scenes.forEach(function(sc,n){var b=document.createElement('button');b.type='button';b.textContent=sc.getAttribute('data-label');b.addEventListener('click',function(){go(n,0)});track.appendChild(b);});
+  var tabs=[].slice.call(track.children);
+  function render(changed){
+    var sc=scenes[i];
+    if(changed){scenes.forEach(function(x){x.classList.remove('on')});sc.classList.add('on');document.getElementById('stage').scrollTop=0;}
+    sc.querySelectorAll('[data-s]').forEach(function(e){var v=+e.getAttribute('data-s');e.classList.toggle('show',s>=v);e.classList.toggle('cur',s===v&&e.classList.contains('nd'));});
+    sc.querySelectorAll('[data-on]').forEach(function(e){var l=e.getAttribute('data-on').split(',').map(Number);e.classList.toggle('show',l.indexOf(s)>-1);});
+    tabs.forEach(function(t,k){t.classList.toggle('on',k===i);t.classList.toggle('done',k<i)});
+    dots.innerHTML='';for(var k=0;k<=maxes[i];k++){var d=document.createElement('i');if(k<=s)d.className='on';dots.appendChild(d);}
+    pos.textContent='Section '+(i+1)+' of '+scenes.length;
+    back.disabled=(i===0&&s===0);
+    next.textContent=(i===scenes.length-1&&s===maxes[i])?'Start over ↺':'Next →';
+    var n=sc.querySelector('.notes');nb.innerHTML=n?'<h6>Presenter notes</h6>'+n.innerHTML:'';
+    try{history.replaceState(null,'','#'+(i+1)+'.'+s)}catch(e){}
+  }
+  function go(n,st){var ch=n!==i;i=Math.max(0,Math.min(scenes.length-1,n));s=Math.max(0,Math.min(maxes[i],st));render(true);}
+  function fwd(){if(s<maxes[i]){s++;render(false)}else if(i<scenes.length-1){go(i+1,0)}else{go(0,0)}}
+  function bwd(){if(s>0){s--;render(false)}else if(i>0){go(i-1,maxes[i-1])}}
+  next.addEventListener('click',fwd);back.addEventListener('click',bwd);
+  document.addEventListener('keydown',function(e){
+    if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown'){e.preventDefault();fwd()}
+    else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();bwd()}
+    else if(e.key==='n'||e.key==='N'){nb.classList.toggle('on')}
+    else if(e.key==='Home'){go(0,0)}
+  });
+  var h=START||(location.hash||'').slice(1),p=h.split('.');
+  go(p[0]?(+p[0]-1||0):0,+p[1]||0);
+})();
+</script>
+</body></html>
